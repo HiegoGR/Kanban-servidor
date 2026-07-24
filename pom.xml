@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="
+             http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.micronaut.platform</groupId>
+    <artifactId>micronaut-parent</artifactId>
+    <version>5.0.1</version>
+  </parent>
+
+  <groupId>com.kanban</groupId>
+  <artifactId>kanban</artifactId>
+  <version>0.1</version>
+  <packaging>${packaging}</packaging>
+
+  <properties>
+    <packaging>jar</packaging>
+
+    <jdk.version>25</jdk.version>
+    <release.version>25</release.version>
+
+    <micronaut.version>5.0.1</micronaut.version>
+    <micronaut.runtime>netty</micronaut.runtime>
+
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <lombok-mapstruct-binding.version>
+      0.2.0
+    </lombok-mapstruct-binding.version>
+
+    <micronaut.test.resources.enabled>
+      true
+    </micronaut.test.resources.enabled>
+
+    <micronaut.aot.enabled>false</micronaut.aot.enabled>
+
+    <micronaut.aot.packageName>
+      com.kanban.aot.generated
+    </micronaut.aot.packageName>
+
+    <exec.mainClass>
+      com.kanban.Application
+    </exec.mainClass>
+  </properties>
+
+  <repositories>
+    <repository>
+      <id>central</id>
+      <url>https://repo.maven.apache.org/maven2</url>
+    </repository>
+  </repositories>
+
+  <dependencies>
+
+    <!-- Servidor HTTP -->
+    <dependency>
+      <groupId>io.micronaut</groupId>
+      <artifactId>micronaut-http-server-netty</artifactId>
+      <scope>compile</scope>
+    </dependency>
+
+    <!-- Validações -->
+    <dependency>
+      <groupId>io.micronaut.beanvalidation</groupId>
+      <artifactId>micronaut-hibernate-validator</artifactId>
+      <scope>compile</scope>
+    </dependency>
+
+    <!-- JPA e Hibernate -->
+    <dependency>
+      <groupId>io.micronaut.data</groupId>
+      <artifactId>micronaut-data-hibernate-jpa</artifactId>
+      <scope>compile</scope>
+    </dependency>
+
+    <!-- Serialização JSON -->
+    <dependency>
+      <groupId>io.micronaut.serde</groupId>
+      <artifactId>micronaut-serde-jackson</artifactId>
+      <scope>compile</scope>
+    </dependency>
+
+    <!-- Pool de conexões -->
+    <dependency>
+      <groupId>io.micronaut.sql</groupId>
+      <artifactId>micronaut-jdbc-hikari</artifactId>
+      <scope>compile</scope>
+    </dependency>
+
+    <!-- Logs -->
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- PostgreSQL -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- MapStruct -->
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>${mapstruct.version}</version>
+    </dependency>
+
+    <!-- Lombok -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- Recursos para testes -->
+    <dependency>
+      <groupId>io.micronaut.testresources</groupId>
+      <artifactId>micronaut-test-resources-client</artifactId>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- Banco H2 -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- Cliente HTTP para testes -->
+    <dependency>
+      <groupId>io.micronaut</groupId>
+      <artifactId>micronaut-http-client</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Micronaut Test -->
+    <dependency>
+      <groupId>io.micronaut.test</groupId>
+      <artifactId>micronaut-test-junit5</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- JUnit -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-engine</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+  </dependencies>
+
+  <build>
+    <plugins>
+
+      <!-- Plugin do Micronaut -->
+      <plugin>
+        <groupId>io.micronaut.maven</groupId>
+        <artifactId>micronaut-maven-plugin</artifactId>
+
+        <configuration>
+          <configFile>
+            aot-${packaging}.properties
+          </configFile>
+
+          <configurationValidation>
+            <enabled>false</enabled>
+
+            <suppressions>
+              <suppression>
+                datasources.default.db-type
+              </suppression>
+            </suppressions>
+
+            <failOnNotPresent>true</failOnNotPresent>
+
+            <validateDependencyInjection>
+              false
+            </validateDependencyInjection>
+
+            <cacheEnabled>true</cacheEnabled>
+          </configurationValidation>
+        </configuration>
+      </plugin>
+
+      <!-- Maven Enforcer -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+      </plugin>
+
+      <!-- Compilador e annotation processors -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+
+        <configuration>
+
+          <!--
+          Pode ajudar caso a IDE não reconheça alterações
+          nos códigos gerados.
+          -->
+          <useIncrementalCompilation>
+            false
+          </useIncrementalCompilation>
+
+          <annotationProcessorPaths combine.self="override">
+
+            <!-- Lombok -->
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </path>
+
+            <!-- Integração Lombok + MapStruct -->
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>
+                lombok-mapstruct-binding
+              </artifactId>
+              <version>
+                ${lombok-mapstruct-binding.version}
+              </version>
+            </path>
+
+            <!-- Gera as implementações dos mappers -->
+            <path>
+              <groupId>org.mapstruct</groupId>
+              <artifactId>
+                mapstruct-processor
+              </artifactId>
+              <version>${mapstruct.version}</version>
+            </path>
+
+            <!-- Injeção de dependências do Micronaut -->
+            <path>
+              <groupId>io.micronaut</groupId>
+              <artifactId>
+                micronaut-inject-java
+              </artifactId>
+              <version>
+                ${micronaut.core.version}
+              </version>
+            </path>
+
+            <!-- Micronaut Data -->
+            <path>
+              <groupId>io.micronaut.data</groupId>
+              <artifactId>
+                micronaut-data-processor
+              </artifactId>
+              <version>
+                ${micronaut.data.version}
+              </version>
+
+              <exclusions>
+                <exclusion>
+                  <groupId>io.micronaut</groupId>
+                  <artifactId>
+                    micronaut-inject
+                  </artifactId>
+                </exclusion>
+              </exclusions>
+            </path>
+
+            <!-- GraalVM -->
+            <path>
+              <groupId>io.micronaut</groupId>
+              <artifactId>
+                micronaut-graal
+              </artifactId>
+              <version>
+                ${micronaut.core.version}
+              </version>
+            </path>
+
+            <!-- Validação HTTP -->
+            <path>
+              <groupId>io.micronaut</groupId>
+              <artifactId>
+                micronaut-http-validation
+              </artifactId>
+              <version>
+                ${micronaut.core.version}
+              </version>
+            </path>
+
+            <!-- Serialização -->
+            <path>
+              <groupId>io.micronaut.serde</groupId>
+              <artifactId>
+                micronaut-serde-processor
+              </artifactId>
+              <version>
+                ${micronaut.serialization.version}
+              </version>
+
+              <exclusions>
+                <exclusion>
+                  <groupId>io.micronaut</groupId>
+                  <artifactId>
+                    micronaut-inject
+                  </artifactId>
+                </exclusion>
+              </exclusions>
+            </path>
+
+          </annotationProcessorPaths>
+
+          <compilerArgs>
+            <arg>
+              -Amicronaut.processing.group=com.kanban
+            </arg>
+            <arg>
+              -Amicronaut.processing.module=kanban
+            </arg>
+          </compilerArgs>
+
+        </configuration>
+      </plugin>
+
+    </plugins>
+  </build>
+
+</project>
